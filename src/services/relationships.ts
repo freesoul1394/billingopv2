@@ -64,7 +64,7 @@ export async function syncRelationships(accountId: string, operator: string) {
       // Paginate — never stop on empty pages
       const transfers = await paginateAll({
         send: (input) => orgClient.send(new ListInboundResponsibilityTransfersCommand(input)),
-        input: { MaxResults: 20 },
+        input: { Type: "BILLING", MaxResults: 20 },
         getItems: (output) => output.ResponsibilityTransfers,
       });
 
@@ -72,31 +72,33 @@ export async function syncRelationships(accountId: string, operator: string) {
 
       // Upsert each transfer
       for (const t of transfers) {
+        if (!t || typeof t !== 'object') continue;
+        
         await prisma.relationshipCache.upsert({
           where: {
             onboardedAccountId_transferId: {
               onboardedAccountId: account.id,
-              transferId: t.Id ?? "",
+              transferId: (t as any).Id ?? "",
             },
           },
           create: {
             onboardedAccountId: account.id,
-            transferId: t.Id ?? "",
-            sourceAccountId: t.Source?.ManagementAccountId ?? "",
-            sourceAccountEmail: t.Source?.ManagementAccountEmail,
-            transferName: t.Name,
-            status: t.Status ?? "UNKNOWN",
-            startTs: t.StartTimestamp,
-            endTs: t.EndTimestamp,
-            type: t.Type ?? "BILLING",
+            transferId: (t as any).Id ?? "",
+            sourceAccountId: (t as any).Source?.ManagementAccountId ?? "",
+            sourceAccountEmail: (t as any).Source?.ManagementAccountEmail,
+            transferName: (t as any).Name,
+            status: (t as any).Status ?? "UNKNOWN",
+            startTs: (t as any).StartTimestamp,
+            endTs: (t as any).EndTimestamp,
+            type: (t as any).Type ?? "BILLING",
             fetchedAt: now,
           },
           update: {
-            sourceAccountEmail: t.Source?.ManagementAccountEmail,
-            transferName: t.Name,
-            status: t.Status ?? "UNKNOWN",
-            startTs: t.StartTimestamp,
-            endTs: t.EndTimestamp,
+            sourceAccountEmail: (t as any).Source?.ManagementAccountEmail,
+            transferName: (t as any).Name,
+            status: (t as any).Status ?? "UNKNOWN",
+            startTs: (t as any).StartTimestamp,
+            endTs: (t as any).EndTimestamp,
             fetchedAt: now,
           },
         });

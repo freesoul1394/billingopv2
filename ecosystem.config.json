@@ -1,0 +1,15 @@
+{
+  "apps": [{
+    "name": "billingops",
+    "script": "npm",
+    "args": "start",
+    "cwd": "/home/ubuntu/.openclaw/workspace/billingops",
+    "env": {
+      "PORT": "8083",
+      "NODE_ENV": "production"
+    },
+    "error_file": "/home/ubuntu/.pm2/logs/billingops-error.log",
+    "out_file": "/home/ubuntu/.pm2/logs/billingops-out.log",
+    "log_date_format": "YYYY-MM-DD HH:mm:ss Z"
+  }]
+}

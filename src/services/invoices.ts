@@ -74,8 +74,21 @@ export async function syncInvoices(
       const invoices = await paginateAll<any>({
         send: (input) => invoicingClient.send(new ListInvoiceSummariesCommand(input)),
         input: {
-          Filter: { BillingPeriod: { Month: billingMonth, Year: billingYear } },
-          MaxResults: 100,
+          Filters: {
+            InvoiceId: undefined, // Optional
+            Accounts: undefined, // Optional
+            InvoiceStatus: undefined, // Optional
+            BillingPeriod: {
+              Start: {
+                Month: billingMonth,
+                Year: billingYear,
+              },
+              End: {
+                Month: billingMonth,
+                Year: billingYear,
+              },
+            },
+          },
         },
         getItems: (output) => output.InvoiceSummaries,
       });

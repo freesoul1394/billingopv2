@@ -78,7 +78,10 @@ export async function validateConnectivity(accountId: string, operator: string) 
       });
 
       const orgClient = createOrganizationsClient({ credentials });
-      const command = new ListInboundResponsibilityTransfersCommand({ MaxResults: 5 });
+      const command = new ListInboundResponsibilityTransfersCommand({ 
+        Type: "BILLING",
+        MaxResults: 5 
+      });
       await orgClient.send(command);
 
       // Mark as validated
@@ -113,6 +116,28 @@ export async function deactivateAccount(accountId: string, operator: string) {
           externalId: null,
           secretRef: null,
         },
+      });
+      return { success: true, accountId };
+    },
+  );
+}
+
+/**
+ * Permanently delete an onboarded account and all associated data.
+ * This cascades to relationships, invoices, CUR exports, etc.
+ */
+export async function deleteAccount(accountId: string, operator: string) {
+  const account = await prisma.onboardedAccount.findUnique({
+    where: { accountId },
+  });
+  if (!account) throw new Error(`Account ${accountId} not found`);
+
+  return withAudit(
+    { operator, onboardedAccountId: account.id, action: "DeleteAccount" },
+    async () => {
+      // Prisma will cascade delete all related records due to onDelete: Cascade in schema
+      await prisma.onboardedAccount.delete({
+        where: { id: account.id },
       });
       return { success: true, accountId };
     },
